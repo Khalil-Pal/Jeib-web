@@ -1,6 +1,6 @@
 // English is in the HTML so the download works even without JavaScript.
 const labels = document.querySelectorAll("[data-text]");
-const english = { title: document.title };
+const english = { title: document.title, megabytes: "MB" };
 for (const label of labels) {
   english[label.dataset.text] = label.textContent;
 }
@@ -15,7 +15,7 @@ const translations = {
     secondLine: "في لمحة.",
     description: "مع جيب، تابع مصاريفك وحدّد ميزانيتك واعرف كم يمكنك أن تنفق كل يوم.",
     download: "تحميل لنظام ويندوز",
-    size: "10.5 ميغابايت",
+    megabytes: "ميغابايت",
     privacy: "بياناتك تبقى على جهازك.",
     credit: "من تطوير"
   },
@@ -27,7 +27,7 @@ const translations = {
     secondLine: "как на ладони.",
     description: "С Jeib вы можете следить за расходами, планировать бюджет и видеть, сколько можно потратить за день.",
     download: "Скачать для Windows",
-    size: "10,5 МБ",
+    megabytes: "МБ",
     privacy: "Данные остаются на вашем устройстве.",
     credit: "Разработчик"
   }
@@ -36,6 +36,16 @@ const translations = {
 const picker = document.querySelector(".language");
 const summary = picker.querySelector("summary");
 const options = picker.querySelectorAll("button");
+const fileSize = document.getElementById("file-size");
+
+function renderSize() {
+  const language = document.documentElement.lang;
+  const megabytes = Number(fileSize.dataset.bytes) / 1_000_000;
+  const number = megabytes.toLocaleString(language === "ru" ? "ru" : "en", {
+    minimumFractionDigits: 1, maximumFractionDigits: 1
+  });
+  fileSize.textContent = number + " " + translations[language].megabytes;
+}
 
 function initialLanguage() {
   const requested = new URLSearchParams(location.search).get("lang");
@@ -60,6 +70,7 @@ function setLanguage(language) {
   for (const label of labels) {
     label.textContent = copy[label.dataset.text];
   }
+  renderSize();
   for (const option of options) {
     option.setAttribute("aria-pressed", String(option.lang === language));
   }
@@ -99,3 +110,17 @@ document.addEventListener("keydown", event => {
 
 setLanguage(initialLanguage());
 picker.hidden = false;
+
+// Keep the HTML download usable during the check and in a local file preview.
+if (location.protocol !== "file:") {
+  import("./releases.js").then(({ watchInstaller }) => {
+    watchInstaller(({ tag, url, bytes }) => {
+      document.querySelector(".download").href = url;
+      document.getElementById("version").textContent = tag;
+      fileSize.dataset.bytes = bytes;
+      renderSize();
+    });
+  }).catch(() => {
+    // The static installer is still available if the module could not load.
+  });
+}

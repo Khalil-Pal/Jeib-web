@@ -8,13 +8,15 @@ Open `index.html` in a browser to preview the site. All paths are relative, so i
 
 Choose English, Arabic or Russian in the header. A shared URL ending in `?lang=en`, `?lang=ar` or `?lang=ru` opens that language. Otherwise the page uses the saved choice, then the browser language, with English as the fallback. The installer link also works with JavaScript disabled.
 
-## Updating the download
+## Automatic downloads
 
-The button points directly to a specific Windows x64 installer. When a new version is ready, use the [app releases](https://github.com/Khalil-Pal/money_map-/releases) to find the published `Jeib.Installer-win-x64-…exe` asset.
+Publish a stable `vX.Y.Z` release in [the app repository](https://github.com/Khalil-Pal/money_map-/releases) as usual. The website checks the [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) when the page loads and every five minutes while visible. No website deployment or API key is needed for a new release.
 
-1. Copy the asset URL into the download link in `index.html`.
-2. Update the displayed version and file size in `index.html` and the translated sizes in `language.js`.
-3. Check all three languages and confirm the button downloads the expected file.
+The button, version and size change together once jDeploy uploads the matching `Jeib.Installer-win-x64-X.Y.Z_….exe`. The site skips drafts, prereleases, other platforms and incomplete uploads. While the latest release is building, it checks the five most recent releases for a usable installer. File sizes use decimal MB rounded to one decimal place.
+
+If GitHub is unavailable, the page keeps the last valid installer saved in the browser. The direct link in `index.html` is the fallback for a first visit without API access, local file previews and browsers without JavaScript. Keep that release available. If the installer naming convention changes, update `releases.js` and its tests.
+
+Run `node --test _tests/releases.test.mjs` with Node.js 22.7 or newer. The tests use simulated releases.
 
 ## Assets
 
