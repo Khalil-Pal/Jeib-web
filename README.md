@@ -6,7 +6,7 @@ Open `index.html` in a browser to preview the site. All paths are relative, so i
 
 ## Languages
 
-Choose English, Arabic or Russian in the header. A shared URL ending in `?lang=en`, `?lang=ar` or `?lang=ru` opens that language. Otherwise the page uses the saved choice, then the browser language, with English as the fallback. Both download links work with JavaScript disabled.
+Choose English, Arabic, Russian, Turkish, Spanish or French in the header. Share a language directly with `?lang=en`, `?lang=ar`, `?lang=ru`, `?lang=tr`, `?lang=es` or `?lang=fr`. Otherwise the page uses the saved choice, then the browser language, with English as the fallback. Both download links work with JavaScript disabled.
 
 ## Automatic downloads
 
@@ -16,7 +16,7 @@ The orange button is the jDeploy installer with automatic updates. It matches `J
 
 Each link, version and size updates independently. The site skips drafts, prereleases, other platforms and incomplete uploads. If one file is missing it checks the five most recent releases for that installer. Sizes use decimal MB rounded to one decimal place.
 
-If GitHub is unavailable, the page keeps the last valid link for each installer saved in the browser. The direct links in `index.html` are the fallback for a first visit without API access, local file previews and browsers without JavaScript. Keep that release available. If the installer naming convention changes, update `releases.js` and its tests.
+If GitHub is unavailable, the page uses the newer of the built-in and cached links for each installer. The direct links in `index.html` are the fallback for a first visit without API access, local file previews and browsers without JavaScript. Keep that release available. If the installer naming convention changes, update `releases.js` and its tests.
 
 Run `node --test _tests/releases.test.mjs` with Node.js 22.7 or newer. The tests use simulated releases.
 

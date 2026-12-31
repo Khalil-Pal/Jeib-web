@@ -22,6 +22,51 @@ const translations = {
     privacy: "بياناتك تبقى على جهازك.",
     credit: "من تطوير"
   },
+  tr: {
+    title: "Windows için Jeib’i indirin",
+    brand: "Jeib",
+    language: "Türkçe",
+    heading: "Tek bakışta",
+    secondLine: "bütçeniz.",
+    description: "Jeib ile harcamalarınızı takip edin, bütçenizi belirleyin ve her gün ne kadar harcayabileceğinizi görün.",
+    download: "Windows x64 için indir",
+    automatic: "Otomatik güncellemeler",
+    offline: "Çevrimdışı yükleyiciyi indir",
+    manual: "Manuel güncellemeler",
+    megabytes: "MB",
+    privacy: "Verileriniz cihazınızda kalır.",
+    credit: "Geliştirici"
+  },
+  es: {
+    title: "Descargar Jeib para Windows",
+    brand: "Jeib",
+    language: "Español",
+    heading: "Tu dinero,",
+    secondLine: "de un vistazo.",
+    description: "Con Jeib puedes registrar tus gastos, fijar un presupuesto y ver cuánto puedes gastar cada día.",
+    download: "Descargar para Windows x64",
+    automatic: "Actualizaciones automáticas",
+    offline: "Instalador sin conexión",
+    manual: "Actualizaciones manuales",
+    megabytes: "MB",
+    privacy: "Tus datos se quedan en tu dispositivo.",
+    credit: "Desarrollado por"
+  },
+  fr: {
+    title: "Télécharger Jeib pour Windows",
+    brand: "Jeib",
+    language: "Français",
+    heading: "Votre budget",
+    secondLine: "en un clin d’œil.",
+    description: "Avec Jeib, suivez vos dépenses, fixez votre budget et voyez combien vous pouvez dépenser chaque jour.",
+    download: "Télécharger pour Windows x64",
+    automatic: "Mises à jour automatiques",
+    offline: "Télécharger la version hors ligne",
+    manual: "Mises à jour manuelles",
+    megabytes: "Mo",
+    privacy: "Vos données restent sur votre appareil.",
+    credit: "Développé par"
+  },
   ru: {
     title: "Скачать Jeib для Windows",
     brand: "Jeib",
@@ -46,7 +91,7 @@ const sizes = document.querySelectorAll("[data-bytes]");
 
 function renderSizes() {
   const language = document.documentElement.lang;
-  const format = new Intl.NumberFormat(language === "ru" ? "ru" : "en", {
+  const format = new Intl.NumberFormat(language === "ar" ? "en" : language, {
     minimumFractionDigits: 1, maximumFractionDigits: 1
   });
   for (const size of sizes) {
@@ -120,11 +165,14 @@ picker.hidden = false;
 
 // Keep the HTML download usable during the check and in a local file preview.
 if (location.protocol !== "file:") {
-  import("./releases.js?v=2").then(({ watchInstallers }) => {
+  import("./releases.js?v=3").then(({ watchInstallers, olderThan }) => {
     watchInstallers((kind, { tag, url, bytes }) => {
       const link = document.querySelector(kind === "offline" ? ".offline" : ".download");
+      const version = link.querySelector(".file-info bdi");
+      // A stale local cache or a partial response must not demote a newer download.
+      if (olderThan(tag, version.textContent)) return;
       link.href = url;
-      link.querySelector(".file-info bdi").textContent = tag;
+      version.textContent = tag;
       link.querySelector("[data-bytes]").dataset.bytes = bytes;
       renderSizes();
     });

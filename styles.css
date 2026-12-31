@@ -125,6 +125,8 @@ summary:hover, .language[open] summary { background: var(--bg-surface); }
   inset-inline-end: 0;
   top: calc(100% + 8px);
   width: 168px;
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
   padding: 6px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
@@ -250,6 +252,18 @@ h1 > span { display: block; }
   .file-info { gap: 4px; padding-inline-start: 6px; }
 }
 
+/* Allow the longer French and Spanish update labels their own line. */
+.specs:is(:lang(es), :lang(fr)) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.file-info:is(:lang(es), :lang(fr)) {
+  padding-inline-start: 0;
+  border: 0;
+}
+
 @container (max-width: 14.5rem) {
   .specs { flex-direction: column; align-items: flex-start; gap: 5px; }
   .file-info { padding-inline-start: 0; border: 0; }
@@ -300,6 +314,9 @@ footer {
 .credit { gap: 5px; }
 .credit a { gap: 4px; color: var(--text-primary); font-weight: 600; }
 
+h1:lang(es) { font-size: calc(var(--display-size) * .88); }
+h1:lang(fr) { font-size: calc(var(--display-size) * .77); line-height: 1.1; }
+.accent:lang(fr) svg { width: 48%; }
 h1:lang(ru) { font-size: calc(var(--display-size) * .8); line-height: 1.09; letter-spacing: -.05em; }
 .accent:lang(ru) svg { width: 51%; }
 :is(.brand, h1, .description, .download):lang(ar) { letter-spacing: normal; }
