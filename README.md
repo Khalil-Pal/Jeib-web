@@ -6,15 +6,17 @@ Open `index.html` in a browser to preview the site. All paths are relative, so i
 
 ## Languages
 
-Choose English, Arabic or Russian in the header. A shared URL ending in `?lang=en`, `?lang=ar` or `?lang=ru` opens that language. Otherwise the page uses the saved choice, then the browser language, with English as the fallback. The installer link also works with JavaScript disabled.
+Choose English, Arabic or Russian in the header. A shared URL ending in `?lang=en`, `?lang=ar` or `?lang=ru` opens that language. Otherwise the page uses the saved choice, then the browser language, with English as the fallback. Both download links work with JavaScript disabled.
 
 ## Automatic downloads
 
 Publish a stable `vX.Y.Z` release in [the app repository](https://github.com/Khalil-Pal/money_map-/releases) as usual. The website checks the [GitHub Releases API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) when the page loads and every five minutes while visible. No website deployment or API key is needed for a new release.
 
-The button, version and size change together once jDeploy uploads the matching `Jeib.Installer-win-x64-X.Y.Z_….exe`. The site skips drafts, prereleases, other platforms and incomplete uploads. While the latest release is building, it checks the five most recent releases for a usable installer. File sizes use decimal MB rounded to one decimal place.
+The orange button is the jDeploy installer with automatic updates. It matches `Jeib.Installer-win-x64-X.Y.Z_….exe`. The secondary button is the standalone installer with manual updates. Build it separately and attach it to the same stable release as `Jeib-Setup-X.Y.Z-Offline-x64.exe`.
 
-If GitHub is unavailable, the page keeps the last valid installer saved in the browser. The direct link in `index.html` is the fallback for a first visit without API access, local file previews and browsers without JavaScript. Keep that release available. If the installer naming convention changes, update `releases.js` and its tests.
+Each link, version and size updates independently. The site skips drafts, prereleases, other platforms and incomplete uploads. If one file is missing it checks the five most recent releases for that installer. Sizes use decimal MB rounded to one decimal place.
+
+If GitHub is unavailable, the page keeps the last valid link for each installer saved in the browser. The direct links in `index.html` are the fallback for a first visit without API access, local file previews and browsers without JavaScript. Keep that release available. If the installer naming convention changes, update `releases.js` and its tests.
 
 Run `node --test _tests/releases.test.mjs` with Node.js 22.7 or newer. The tests use simulated releases.
 

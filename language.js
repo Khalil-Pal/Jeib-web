@@ -14,7 +14,10 @@ const translations = {
     heading: "أموالك",
     secondLine: "في لمحة.",
     description: "مع جيب، تابع مصاريفك وحدّد ميزانيتك واعرف كم يمكنك أن تنفق كل يوم.",
-    download: "تحميل لنظام ويندوز",
+    download: "تحميل لنظام ويندوز x64",
+    automatic: "تحديثات تلقائية",
+    offline: "تحميل نسخة التثبيت دون إنترنت",
+    manual: "تحديثات يدوية",
     megabytes: "ميغابايت",
     privacy: "بياناتك تبقى على جهازك.",
     credit: "من تطوير"
@@ -26,7 +29,10 @@ const translations = {
     heading: "Ваши финансы",
     secondLine: "как на ладони.",
     description: "С Jeib вы можете следить за расходами, планировать бюджет и видеть, сколько можно потратить за день.",
-    download: "Скачать для Windows",
+    download: "Скачать для Windows x64",
+    automatic: "Автообновления",
+    offline: "Скачать офлайн-установщик",
+    manual: "Обновление вручную",
     megabytes: "МБ",
     privacy: "Данные остаются на вашем устройстве.",
     credit: "Разработчик"
@@ -36,15 +42,16 @@ const translations = {
 const picker = document.querySelector(".language");
 const summary = picker.querySelector("summary");
 const options = picker.querySelectorAll("button");
-const fileSize = document.getElementById("file-size");
+const sizes = document.querySelectorAll("[data-bytes]");
 
-function renderSize() {
+function renderSizes() {
   const language = document.documentElement.lang;
-  const megabytes = Number(fileSize.dataset.bytes) / 1_000_000;
-  const number = megabytes.toLocaleString(language === "ru" ? "ru" : "en", {
+  const format = new Intl.NumberFormat(language === "ru" ? "ru" : "en", {
     minimumFractionDigits: 1, maximumFractionDigits: 1
   });
-  fileSize.textContent = number + " " + translations[language].megabytes;
+  for (const size of sizes) {
+    size.textContent = format.format(Number(size.dataset.bytes) / 1_000_000) + " " + translations[language].megabytes;
+  }
 }
 
 function initialLanguage() {
@@ -70,7 +77,7 @@ function setLanguage(language) {
   for (const label of labels) {
     label.textContent = copy[label.dataset.text];
   }
-  renderSize();
+  renderSizes();
   for (const option of options) {
     option.setAttribute("aria-pressed", String(option.lang === language));
   }
@@ -113,14 +120,15 @@ picker.hidden = false;
 
 // Keep the HTML download usable during the check and in a local file preview.
 if (location.protocol !== "file:") {
-  import("./releases.js").then(({ watchInstaller }) => {
-    watchInstaller(({ tag, url, bytes }) => {
-      document.querySelector(".download").href = url;
-      document.getElementById("version").textContent = tag;
-      fileSize.dataset.bytes = bytes;
-      renderSize();
+  import("./releases.js?v=2").then(({ watchInstallers }) => {
+    watchInstallers((kind, { tag, url, bytes }) => {
+      const link = document.querySelector(kind === "offline" ? ".offline" : ".download");
+      link.href = url;
+      link.querySelector(".file-info bdi").textContent = tag;
+      link.querySelector("[data-bytes]").dataset.bytes = bytes;
+      renderSizes();
     });
   }).catch(() => {
-    // The static installer is still available if the module could not load.
+    // Both static links still work if the module could not load.
   });
 }
