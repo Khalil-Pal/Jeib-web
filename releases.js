@@ -3,6 +3,16 @@ const downloads = "https://github.com/Khalil-Pal/money_map-/releases/download/";
 const cacheKeys = { automatic: "jeib-windows-x64", offline: "jeib-windows-x64-offline" };
 const checkInterval = 5 * 60 * 1000;
 
+// Tags are stable vMAJOR.MINOR.PATCH versions. Compare numbers so v0.1.10 follows v0.1.9.
+export function olderThan(tag, displayed) {
+  const next = tag.slice(1).split(".").map(Number);
+  const current = displayed.slice(1).split(".").map(Number);
+  for (let i = 0; i < 3; i++) {
+    if (next[i] !== current[i]) return next[i] < current[i];
+  }
+  return false;
+}
+
 // Apply the same checks to GitHub responses and the last saved download.
 function installer(tag, name, bytes, kind) {
   if (typeof tag !== "string" || !/^v\d+\.\d+\.\d+$/.test(tag)) return null;

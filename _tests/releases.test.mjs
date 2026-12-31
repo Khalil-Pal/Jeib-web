@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findInstaller, latestInstallers } from "../releases.js";
+import { findInstaller, latestInstallers, olderThan } from "../releases.js";
 
 const api = "https://api.github.com/repos/Khalil-Pal/money_map-/releases";
 const root = "https://github.com/Khalil-Pal/money_map-/releases/download/";
+
+test("older cached downloads cannot replace a newer installer on the page", () => {
+  assert.equal(olderThan("v0.1.3", "v0.1.4"), true);
+  assert.equal(olderThan("v0.1.4", "v0.1.4"), false);
+  assert.equal(olderThan("v0.1.10", "v0.1.9"), false);
+  assert.equal(olderThan("v0.1.12", "v0.2.0"), true);
+  assert.equal(olderThan("v1.0.0", "v0.11.9"), false);
+});
 
 function release(version) {
   const name = "Jeib.Installer-win-x64-" + version + "_26I3.exe";
