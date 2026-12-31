@@ -1,24 +1,28 @@
 const releases = "https://api.github.com/repos/Khalil-Pal/money_map-/releases";
 const downloads = "https://github.com/Khalil-Pal/money_map-/releases/download/";
-const cacheKey = "jeib-windows-x64";
+const cacheKeys = { automatic: "jeib-windows-x64", offline: "jeib-windows-x64-offline" };
 const checkInterval = 5 * 60 * 1000;
 
 // Apply the same checks to GitHub responses and the last saved download.
-function installer(tag, name, bytes) {
+function installer(tag, name, bytes, kind) {
   if (typeof tag !== "string" || !/^v\d+\.\d+\.\d+$/.test(tag)) return null;
   if (typeof name !== "string" || !Number.isSafeInteger(bytes) || bytes <= 0) return null;
-  const match = /^Jeib\.Installer-win-x64-(\d+\.\d+\.\d+)(?:_[a-zA-Z0-9_-]+)?\.exe$/.exec(name);
-  if (!match || "v" + match[1] !== tag) return null;
+  if (kind === "offline") {
+    if (name !== "Jeib-Setup-" + tag.slice(1) + "-Offline-x64.exe") return null;
+  } else {
+    const match = /^Jeib\.Installer-win-x64-(\d+\.\d+\.\d+)(?:_[a-zA-Z0-9_-]+)?\.exe$/.exec(name);
+    if (!match || "v" + match[1] !== tag) return null;
+  }
   return { tag, name, bytes, url: downloads + tag + "/" + name };
 }
 
-export function findInstaller(release) {
+export function findInstaller(release, kind = "automatic") {
   if (release?.draft !== false || release.prerelease !== false || !Array.isArray(release.assets)) {
     return null;
   }
   for (const asset of release.assets) {
     if (asset?.state !== "uploaded") continue;
-    const result = installer(release.tag_name, asset.name, asset.size);
+    const result = installer(release.tag_name, asset.name, asset.size, kind);
     if (result && result.url === asset.browser_download_url) return result;
   }
   return null;
@@ -33,26 +37,35 @@ async function request(path) {
   return response.json();
 }
 
-export async function latestInstaller() {
-  const latest = findInstaller(await request("/latest"));
-  if (latest) return latest;
-
-  // jDeploy starts building after publication. A new visitor may need the previous release.
-  const recent = await request("?per_page=5");
-  for (const release of recent) {
-    const previous = findInstaller(release);
-    if (previous) return previous;
+// The two files may finish uploading at different times. Show each as soon as it is ready.
+export async function latestInstallers(display) {
+  const missing = new Set(Object.keys(cacheKeys));
+  function useRelease(release) {
+    for (const kind of missing) {
+      const current = findInstaller(release, kind);
+      if (current) {
+        display(kind, current);
+        missing.delete(kind);
+      }
+    }
   }
-  return null;
+  useRelease(await request("/latest"));
+  if (!missing.size) return;
+  for (const release of await request("?per_page=5")) {
+    useRelease(release);
+    if (!missing.size) break;
+  }
 }
 
-export function watchInstaller(display) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(cacheKey));
-    const cached = saved && installer(saved.tag, saved.name, saved.bytes);
-    if (cached) display(cached);
-  } catch {
-    // No saved installer yet, or storage is disabled.
+export function watchInstallers(display) {
+  for (const [kind, key] of Object.entries(cacheKeys)) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      const cached = saved && installer(saved.tag, saved.name, saved.bytes, kind);
+      if (cached) display(kind, cached);
+    } catch {
+      // No saved installer yet, or storage is disabled.
+    }
   }
 
   let nextCheck = 0;
@@ -63,10 +76,14 @@ export function watchInstaller(display) {
     clearTimeout(timer);
     timer = setTimeout(check, checkInterval);
     try {
-      const current = await latestInstaller();
-      if (!current) return;
-      display(current);
-      localStorage.setItem(cacheKey, JSON.stringify(current));
+      await latestInstallers((kind, current) => {
+        display(kind, current);
+        try {
+          localStorage.setItem(cacheKeys[kind], JSON.stringify(current));
+        } catch {
+          // A storage error must not prevent the other download from updating.
+        }
+      });
     } catch {
       // Offline, rate limited or storage unavailable. Keep the last working download.
     }

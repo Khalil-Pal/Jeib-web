@@ -74,7 +74,7 @@ button, summary { cursor: pointer; }
 .external { stroke-width: 2; }
 [dir="rtl"] .external { transform: scaleX(-1); }
 
-header, footer, nav, .brand, .source, summary, .download, .specs, .privacy, .credit, .credit a {
+header, footer, nav, .brand, .source, summary, .installer a, .specs, .privacy, .credit, .credit a {
   display: flex;
   align-items: center;
 }
@@ -188,39 +188,72 @@ h1 > span { display: block; }
   text-wrap: pretty;
 }
 
-.installer { width: fit-content; max-width: 100%; }
+.installer {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 25rem);
+}
 
-.download {
-  justify-content: center;
-  gap: 13px;
-  padding: 20px 26px;
-  background-color: var(--primary);
-  color: var(--on-primary);
+.installer a {
+  gap: 16px;
+  padding: 15px 20px;
   border-radius: var(--radius);
-  font-size: 1.125rem;
+  font-size: 1.075rem;
   font-weight: 670;
   letter-spacing: -.02em;
-  line-height: 1.35;
-  text-align: center;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 5px 14px rgb(255 117 31 / 17%);
+  line-height: 1.4;
+  text-align: start;
   transition: background-color .18s, transform .18s;
 }
 
-.download svg:last-child { margin-inline-start: 10px; stroke-width: 2.1; }
-.download:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
-.download:active { background-color: var(--primary-pressed); transform: translateY(0); }
+.installer-copy { flex: 1; container-type: inline-size; }
+.installer a > svg:first-child { width: 23px; }
+.installer a:lang(ar) { letter-spacing: normal; }
+.installer a:hover { transform: translateY(-2px); }
+.installer a:active { transform: translateY(0); }
+.download {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 28%), 0 5px 14px rgb(255 117 31 / 17%);
+}
+
+.download:hover { background-color: var(--primary-hover); }
+.download:active { background-color: var(--primary-pressed); }
+.offline {
+  box-shadow: inset 0 0 0 1px var(--border);
+  background-color: var(--bg-surface);
+}
+.offline:hover { background-color: var(--primary-tint); }
+.offline .specs, .offline svg { color: var(--text-secondary); }
 
 .specs {
-  justify-content: center;
-  gap: 12px;
-  margin-top: 17px;
-  color: var(--text-secondary);
-  font-weight: 450;
-  font-size: .875rem;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 4px;
+  font-weight: 480;
+  font-size: .8125rem;
+  letter-spacing: normal;
   font-variant-numeric: tabular-nums;
 }
 
-.specs [aria-hidden] { font-weight: 850; }
+.file-info {
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: 8px;
+  line-height: 1;
+}
+
+@container (max-width: 16.25rem) {
+  .specs { font-size: .75rem; column-gap: 6px; }
+  .file-info { gap: 4px; padding-inline-start: 6px; }
+}
+
+@container (max-width: 14.5rem) {
+  .specs { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .file-info { padding-inline-start: 0; border: 0; }
+}
 
 .art {
   position: relative;
@@ -277,7 +310,7 @@ h1:lang(ar) { font-size: calc(var(--display-size) * .88); line-height: 1.34; }
 @media (max-width: 1000px) {
   :root { --gutter: 5vw; }
   .art { width: 90%; }
-  .download { font-size: 1rem; padding: 18px 22px; }
+  .installer a { font-size: 1rem; padding: 14px 16px; gap: 12px; }
   footer { font-size: .875rem; }
 }
 
@@ -306,7 +339,7 @@ h1:lang(ar) { font-size: calc(var(--display-size) * .88); line-height: 1.34; }
   }
   .accent, .installer { margin-inline: auto; }
   .description { margin: 1.4em auto 1.55em; max-width: 23em; }
-  .specs { font-size: .8125rem; margin-top: 14px; gap: 9px; }
+  .intro { width: 100%; }
   footer { flex-direction: column; font-size: .8125rem; padding-block: 22px; gap: 12px; }
   .privacy { gap: 6px; }
   .privacy svg { width: 16px; }
@@ -322,11 +355,14 @@ h1:lang(ar) { font-size: calc(var(--display-size) * .88); line-height: 1.34; }
   }
   .source { width: 44px; justify-content: center; }
   nav { gap: 8px; }
-  .download { padding-inline: 17px; gap: 10px; }
-  .download svg:last-child { margin-inline-start: 4px; }
+  .installer a { padding-inline: 12px; gap: 10px; font-size: .9375rem; }
+}
+
+@media (max-width: 389px) {
+  .installer a > svg:last-child { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .download { transition: none; }
-  .download:hover { transform: none; }
+  .installer a { transition: none; }
+  .installer a:hover { transform: none; }
 }
